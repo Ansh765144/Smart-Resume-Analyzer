@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Resume Analysis Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Smart Resume Analyzer</div>
+        <nav class="nav-links">
+            <a href="/">Upload Another</a>
+        </nav>
+    </header>
+
+    <section class="features">
+        <h2>Resume Analysis Result</h2>
+        <div class="report-card" id="result-container">
+            <p><strong>📊 ATS Score:</strong> <span id="ats-score">Loading...</span></p>
+            <div class="progress-bar">
+                <div id="score-bar"></div>
+            </div>
+            <p><strong>📌 Keywords Found:</strong> <span id="keywords-found">Loading...</span></p>
+
+            <div class="subsection">
+                <h3>✅ Positives</h3>
+                <ul id="positives-list"><li>Loading...</li></ul>
+            </div>
+
+            <div class="subsection">
+                <h3>⚠️ Negatives</h3>
+                <ul id="negatives-list"><li>Loading...</li></ul>
+            </div>
+
+            <div class="subsection">
+                <h3>🛠️ Improvements</h3>
+                <ul id="improvements-list"><li>Loading...</li></ul>
+            </div>
+        </div>
+
+        <div style="text-align:center;">
+            <a href="/" class="cta-button">Analyze Another Resume</a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2025 Smart Resume Analyzer. All rights reserved.</p>
+    </footer>
+
+    <script>
+        window.addEventListener('load', function() {
+            const resultString = localStorage.getItem('result');
+            if (!resultString) return;
+
+            const result = JSON.parse(resultString);
+            document.getElementById('ats-score').textContent = result.ats_score + "/100";
+            document.getElementById('keywords-found').textContent = result.skills_found.join(', ');
+
+            // Progress bar color
+            const bar = document.getElementById('score-bar');
+            bar.style.width = result.ats_score + "%";
+            if (result.ats_score < 60) bar.style.background = "#dc3545";
+            else if (result.ats_score < 80) bar.style.background = "#ffc107";
+            else bar.style.background = "#28a745";
+
+            // Populate lists
+            const fillList = (id, items) => {
+                const list = document.getElementById(id);
+                list.innerHTML = "";
+                items.forEach(i => {
+                    const li = document.createElement('li');
+                    li.textContent = i;
+                    list.appendChild(li);
+                });
+            };
+            fillList('positives-list', result.positives);
+            fillList('negatives-list', result.negatives);
+            fillList('improvements-list', result.improvements);
+
+            localStorage.removeItem('result');
+        });
+    </script>
+</body>
+</html>

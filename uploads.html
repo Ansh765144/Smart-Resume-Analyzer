@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Smart Resume Analyzer</title>
+    <link rel="stylesheet" href="style1.css">
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header.navbar {
+            background: #004aad;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            margin-left: 15px;
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        h2 {
+            color: #004aad;
+            font-size: 1.8rem;
+        }
+
+        form {
+            background: white;
+            width: 60%;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        input[type="file"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            height: 120px;
+            resize: none;
+        }
+
+        button {
+            background: #004aad;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00347a;
+        }
+
+        .footer {
+            margin-top: 60px;
+            text-align: center;
+            padding: 15px;
+            background: #e9ecef;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #004aad;
+            font-weight: 600;
+        }
+
+        .error {
+            color: red;
+            font-weight: 500;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">Smart Resume Analyzer</div>
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/result">View Result</a>
+        </nav>
+    </header>
+
+    <section class="upload-section">
+        <h2>Upload Your Resume for AI Analysis</h2>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+            <label for="resume"><strong>Select Resume (PDF or DOCX):</strong></label>
+            <input type="file" name="resume" id="resume" accept=".pdf, .docx" required>
+
+            <label for="job_description"><strong>Optional Job Description:</strong></label>
+            <textarea name="job_description" id="job_description" placeholder="Paste the job description here..."></textarea>
+
+            <button type="submit">Analyze Resume</button>
+        </form>
+
+        <div class="loading" id="loading">⏳ Analyzing your resume... Please wait.</div>
+        <div class="error" id="error-message"></div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2025 Smart Resume Analyzer. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('error-message');
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            loading.style.display = 'block';
+            errorMessage.textContent = '';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                loading.style.display = 'none';
+
+                if (response.ok) {
+                    // Store result in localStorage to access on result.html
+                    localStorage.setItem('result', JSON.stringify(result));
+                    window.location.href = '/result';
+                } else {
+                    errorMessage.textContent = result.error || 'An unknown error occurred.';
+                }
+            } catch (err) {
+                loading.style.display = 'none';
+                errorMessage.textContent = 'Error connecting to the server.';
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
